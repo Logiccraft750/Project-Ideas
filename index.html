@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Logiccraft Software Solutions — Project Catalog</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- jsPDF (UMD) for client-side PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* -------------------------
+       Glassmorphism / Modern UI
+       Color Theme: Blue → Purple Gradient
+       Animations: Full (glow, tilt, transitions)
+       ------------------------- */
+
+    :root{
+      --bg:#0f1724;                 /* dark canvas for glass to pop (subtle) */
+      --surface: rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.08);
+      --muted: rgba(255,255,255,0.65);
+      --accent1: #6366f1; /* indigo (blue→purple) */
+      --accent2: #8b5cf6; /* purple */
+      --accent3: #06b6d4; /* cyan highlight */
+      --glass-blur: 10px;
+      --card-radius: 14px;
+      --glass-padding: 20px;
+      --shadow: 0 10px 30px rgba(2,6,23,0.7);
+      --glass-gradient: linear-gradient(135deg, rgba(99,102,241,0.14), rgba(139,92,246,0.10));
+      --glass-border-gradient: linear-gradient(90deg, rgba(99,102,241,0.28), rgba(139,92,246,0.28));
+      --glass-accent: linear-gradient(90deg, rgba(99,102,241,0.9), rgba(139,92,246,0.9));
+      --glass-frost: rgba(255,255,255,0.04);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:
+        radial-gradient(800px 400px at 10% 10%, rgba(99,102,241,0.10), transparent 8%),
+        radial-gradient(700px 350px at 90% 90%, rgba(139,92,246,0.08), transparent 8%),
+        var(--bg);
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Layout container */
+    .wrap{
+      max-width:1200px;
+      margin:32px auto;
+      padding:24px;
+    }
+
+    /* Header */
+    header.app-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:22px;
+    }
+
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .logo{
+      width:56px; height:56px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      font-size:22px;
+      background: linear-gradient(135deg,var(--accent1),var(--accent2));
+      color:white;
+      box-shadow: 0 8px 26px rgba(99,102,241,0.14), inset 0 -6px 18px rgba(0,0,0,0.12);
+      transform: translateZ(0);
+    }
+    .brand-title{
+      line-height:1;
+    }
+    .brand-title h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing: -0.2px;
+      font-weight:700;
+      color: #f8fafc;
+    }
+    .brand-title p{
+      margin:2px 0 0 0;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    /* Top Controls */
+    .top-controls{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .btn{
+      border:0;
+      cursor:pointer;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:600;
+      font-size:14px;
+      transition: all 220ms cubic-bezier(.2,.9,.2,1);
+      backdrop-filter: blur(6px);
+    }
+    .btn:active{ transform: translateY(1px) }
+    .btn-ghost{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.06);
+      color: #e6eef8;
+      box-shadow: 0 6px 20px rgba(2,6,23,0.6);
+    }
+    .btn-primary{
+      background: linear-gradient(90deg,var(--accent1),var(--accent2));
+      color:white;
+      box-shadow: 0 10px 30px rgba(99,102,241,0.14);
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .btn-icon{
+      display:inline-grid;
+      place-items:center;
+      width:44px;height:44px;padding:0;border-radius:10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* CTA */
+    .hero{
+      margin:18px 0 28px;
+      padding:22px;
+      border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);
+      display:flex;
+      gap:18px;
+      align-items:center;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(var(--glass-blur));
+    }
+    .hero-left{flex:1}
+    .hero-title{
+      margin:0;
+      color:#f8fafc;
+      font-size:24px;
+      font-weight:700;
+    }
+    .hero-sub{
+      margin:8px 0 0;
+      color:var(--muted);
+      font-size:14px;
+      max-width:780px;
+    }
+
+    /* Filter bar */
+    .filter-bar{
+      display:flex;
+      gap:12px;
+      margin:18px 0 26px;
+      align-items:center;
+    }
+    .search{
+      flex:1;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 6px 18px rgba(2,6,23,0.55);
+      backdrop-filter: blur(6px);
+    }
+    .search input{
+      background:transparent;border:0;color:#e6eef8;outline:none;font-size:15px;width:100%;
+    }
+    .filter-select{
+      min-width:170px;
+      background:transparent;color:#e6eef8;border-radius:10px;padding:8px 10px;border:1px solid rgba(255,255,255,0.05);
+      font-weight:600;
+    }
+
+    /* Grid */
+    .grid{
+      display:grid;
+      gap:22px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+
+    /* Card - glass */
+    .card{
+      padding:var(--glass-padding);
+      border-radius: var(--card-radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      position:relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 380ms cubic-bezier(.18,.9,.32,1), box-shadow 280ms;
+      min-height: 260px;
+      display:flex;
+      flex-direction:column;
+    }
+
+    /* tilt + glow animation on hover (Animations: 2) */
+    .card::after{
+      content:"";
+      position:absolute; inset:0;
+      background: var(--glass-gradient);
+      opacity:0.0;
+      transition: opacity 300ms;
+      pointer-events:none;
+      mix-blend-mode:screen;
+    }
+    .card:hover{
+      transform: translateY(-10px) rotateX(2deg) rotateY(-1.2deg) scale(1.01);
+      box-shadow: 0 24px 60px rgba(99,102,241,0.18);
+    }
+    .card:hover::after{ opacity:0.22 }
+
+    .card-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .title-row{
+      display:flex; gap:10px; align-items:center;
+    }
+    .proj-icon{
+      width:48px;height:48px;border-radius:10px;display:grid;place-items:center;
+      background: linear-gradient(120deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+      font-size:20px;
+      color:var(--accent2);
+    }
+    .card h3{
+      margin:0;font-size:18px;font-weight:700;color: #f8fafc;
+    }
+    .card .meta{
+      font-size:12px;color:var(--muted);margin-top:6px;
+    }
+    .excerpt{
+      margin:14px 0 18px;color: #d9e6ff;font-size:14px; line-height:1.5; flex:1;
+    }
+
+    /* Tag */
+    .tag{
+      display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;
+      background: linear-gradient(90deg,var(--accent1),var(--accent2));
+      color:white;
+      box-shadow: 0 6px 18px rgba(99,102,241,0.12);
+    }
+
+    /* Card actions */
+    .card-actions{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-top:12px;
+    }
+
+    /* details */
+    .details{
+      margin-top:14px;
+      padding-top:12px;
+      border-top:1px dashed rgba(255,255,255,0.04);
+      display:none;
+      color:#d6e6ff;
+      font-size:14px;
+      line-height:1.6;
+    }
+    .details.show{ display:block; }
+
+    .details strong{ display:block;color:var(--accent3);margin-bottom:10px;text-transform:uppercase;font-size:12px }
+
+    .details ul{ padding-left:18px; margin:0 }
+    .details li{ margin-bottom:8px }
+
+    /* footer */
+    footer{
+      margin-top:28px;padding:26px;border-radius:12px;text-align:center;color:var(--muted);
+      background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    /* responsive tweaks */
+    @media (max-width:640px){
+      .hero{flex-direction:column;align-items:flex-start}
+      .brand-title h1{font-size:16px}
+      .logo{width:48px;height:48px;font-size:18px}
+      .card{min-height:unset}
+    }
+
+    /* small micro-interactions */
+    .pulse{
+      animation: pulse-glow 2200ms infinite;
+    }
+    @keyframes pulse-glow{
+      0%{ box-shadow: 0 10px 30px rgba(99,102,241,0.12) }
+      50%{ box-shadow: 0 22px 50px rgba(139,92,246,0.18) }
+      100%{ box-shadow: 0 10px 30px rgba(99,102,241,0.12) }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="app-header" role="banner" aria-label="Logiccraft header">
+      <div class="brand" title="Logiccraft Software Solutions">
+        <div class="logo" aria-hidden="true">LC</div>
+        <div class="brand-title">
+          <h1>Logiccraft Software Solutions</h1>
+          <p>AI / ML • Django • SQLite — Project Catalog (Abstracts only)</p>
+        </div>
+      </div>
+
+      <div class="top-controls" role="navigation" aria-label="Top controls">
+                <button id="download-company" class="btn btn-ghost" title="Download company summary as PDF"></button>
+
+        <button id="contact-btn" class="btn btn-primary pulse" title="Contact Logiccraft">Contact</button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-left">
+        <h2 id="hero-title" class="hero-title">Featured Projects — Abstracts & Functionalities</h2>
+        <p class="hero-sub">Clean, printable project abstracts in PDF format. Click a project's "Download PDF" to export only the abstract and functionality list—no code included.</p>
+      </div>
+      <div>
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--muted)">Theme</div>
+          <div style="height:8px"></div>
+          <div style="width:86px;height:40px;border-radius:10px;background:linear-gradient(90deg,var(--accent1),var(--accent2));box-shadow:0 8px 22px rgba(99,102,241,0.18)"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <div class="filter-bar" role="search" aria-label="Search and filters">
+      <div class="search" role="searchbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21L15 15" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 19a8 8 0 100-16 8 8 0 000 16z" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input id="search-input" type="text" placeholder="Search projects, features, or keywords..." aria-label="Search projects" />
+      </div>
+
+      <select id="category-filter" class="filter-select" aria-label="Filter by category">
+        <option value="all">All Categories</option>
+        <option value="ML/Data Science">ML / Data Science</option>
+        <option value="Django Web App">Django Web App</option>
+      </select>
+
+      <div style="display:flex;gap:8px">
+        <button id="reset-filter" class="btn btn-ghost" title="Reset filters">Reset</button>
+      </div>
+    </div>
+
+    <!-- Projects Grid -->
+    <main>
+      <section class="grid" id="projects-grid" aria-live="polite" aria-label="Project list">
+        <!-- JS will inject cards -->
+      </section>
+
+      <!-- Info card -->
+      <section style="margin-top:26px;">
+        <div class="card" style="border:1px solid rgba(99,102,241,0.06); background: linear-gradient(90deg, rgba(99,102,241,0.03), rgba(139,92,246,0.02));">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:grid;place-items:center;font-weight:800">i</div>
+            <div>
+              <h3 style="margin:0">How this page works</h3>
+              <div class="meta" style="margin-top:6px">Click "View Details" to expand full abstract and functionality list. Click "Download PDF" to export a clean PDF with only abstract and functionalities.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- footer -->
+      <footer>
+        © <span id="year"></span> Logiccraft Software Solutions — All rights reserved. &nbsp; • &nbsp; logiccraft750@gmail.com 
+      </footer>
+    </main>
+  </div>
+
+  <!-- Script: Projects Data + UI logic + PDF generation -->
+  <script>
+    // --------------------------
+    // Project dataset (abstracts + functionalities)
+    // --------------------------
+    const projects = [
+      {
+        id: "loan-repayment",
+        title: "Predicting Loan Repayment (Risk Assessment)",
+        category: "ML/Data Science",
+        abstract: "Accurate prediction of loan repayment plays a vital role in the financial sector to reduce credit risk and improve decision-making. This study applies machine learning techniques to predict whether a loan applicant is likely to repay or default, based on historical financial data and demographic features. Ensemble models such as Random Forest and Gradient Boosting are effective choices, integrated into a web-based risk dashboard for loan officers.",
+        functionalities: [
+          "CSV dataset upload and structured data ingestion via web interface",
+          "Data preprocessing: automatic missing value imputation, one-hot encoding, and feature scaling",
+          "Class imbalance handling using techniques like SMOTE or class weights",
+          "Model training pipeline: Logistic Regression, Decision Tree, Random Forest, Gradient Boosting",
+          "Real-time prediction endpoint for new loan applications (REST API)",
+          "Evaluation dashboard: Accuracy, Precision, Recall, F1-Score, and ROC-AUC",
+          "Explainable AI (SHAP/LIME) summaries for flagged applicants",
+          "Admin panel for flagged high-risk applicants with override capabilities"
+        ]
+      },
+      {
+        id: "university-admission",
+        title: "University Admission Application Categorizing & Selection",
+        category: "ML/Data Science",
+        abstract: "Automated admission management system that categorizes applicants into eligibility groups and recommends the most suitable candidates using machine learning and NLP. The system reduces manual effort and mitigates selection bias by combining structured scores and unstructured essay evaluation. Applicants can track status via secure portal.",
+        functionalities: [
+          "Secure applicant portal for document & essay uploads",
+          "Multi-class classification and ranking (Highly Suitable / Suitable / Waitlist)",
+          "NLP evaluation of statements-of-purpose and recommendation letters",
+          "Feature fusion of structured scores and NLP-derived features",
+          "Top-k recommended shortlist with explainability reports",
+          "Admin override, automated notifications (Email/SMS), and export (PDF/CSV)",
+          "Analytics dashboard for application demographics and funnel metrics"
+        ]
+      },
+      {
+        id: "crop-disease",
+        title: "AI-Driven Crop Disease Detection & Farmer Support",
+        category: "ML/Data Science",
+        abstract: "Diagnoses crop diseases using CNNs on leaf images. Farmers upload images using a web/mobile interface; the model classifies disease type and recommends localized preventive and curative actions. Regional analytics help officers respond to outbreaks early.",
+        functionalities: [
+          "Image upload & asynchronous server-side inference (CNN)",
+          "Multi-class disease classification with confidence scoring",
+          "Farmer dashboard: upload history, treatment recommendations, and notes",
+          "Officer dashboard with region-wise heat maps and trend analysis",
+          "Real-time alerts when incidence increases above thresholds",
+          "Integration with curated treatment protocols and exportable reports"
+        ]
+      },
+      {
+        id: "resume-screening",
+        title: "AI-Based Resume Screening & Job Matching Platform",
+        category: "ML/Data Science",
+        abstract: "Automates candidate shortlisting by parsing resumes (NLP) and matching them to job descriptions using embedding-based similarity. Employers receive ranked shortlists and analytics, while applicants receive job-fit feedback.",
+        functionalities: [
+          "Advanced resume parsing (PDF, DOCX) and skill extraction",
+          "Semantic similarity scoring using embeddings (sentence-transformers)",
+          "Employer portal: manage job posts, customize screening thresholds",
+          "Applicant portal: submission history and suitability analytics",
+          "Export shortlisted candidate lists and detailed screening reports"
+        ]
+      },
+      {
+        id: "lung-cancer",
+        title: "Lung Cancer Detection & Doctor Appointment Booking",
+        category: "ML/Data Science",
+        abstract: "Clinical decision support using transfer learning on CNNs to classify chest CT scans as malignant or benign. The Django app offers structured reporting and an appointment booking system for follow-ups and clinician scheduling.",
+        functionalities: [
+          "Pre-trained CNN fine-tuning (ResNet, EfficientNet) on medical datasets",
+          "Secure upload interface for DICOM/PNG/ JPG images",
+          "Probability scoring, Grad-CAM visualizations, and clinician reports",
+          "Integrated appointment booking with doctor availability and patient records",
+          "Secure authentication and privacy-focused data handling (HIPAA/GDPR principles)"
+        ]
+      },
+      {
+        id: "heart-disease",
+        title: "Heart Disease Prediction + Doctor Booking App",
+        category: "ML/Data Science",
+        abstract: "Predicts heart disease risk from clinical and lifestyle features (age, BP, cholesterol) using classical ML and boosting algorithms. The system links risk outputs to a booking pipeline to ensure rapid clinical follow-up for high-risk patients.",
+        functionalities: [
+          "Model training on clinical features (e.g., UCI Heart dataset) using ensemble models",
+          "Real-time form-based prediction and risk stratification",
+          "Risk reports with prescriptive advice and next-step recommendations",
+          "Appointment scheduling for consultations triggered by high-risk scores",
+          "Patient records, clinician dashboards, and aggregate analytics"
+        ]
+      },
+      {
+        id: "customer-churn",
+        title: "Customer Churn Prediction & Retention System",
+        category: "ML/Data Science",
+        abstract: "Identifies customers at high risk of leaving using classification models on usage, billing and demographic data. Recommends targeted retention actions and supplies sales/marketing teams with exportable at-risk lists.",
+        functionalities: [
+          "Data ingestion from CRM and transactional sources",
+          "Feature engineering (RFM, engagement metrics)",
+          "Churn models (XGBoost/CatBoost) with real-time scoring",
+          "Retention recommendation engine and exportable outreach lists",
+          "BI dashboard for churn trends, campaign ROI and model performance"
+        ]
+      },
+      {
+        id: "task-manager",
+        title: "Secure Collaborative Task Management Platform",
+        category: "Django Web App",
+        abstract: "A secure, self-hosted task and project management system built with Django. Includes RBAC, project hierarchies, notifications, and file attachments for team collaboration.",
+        functionalities: [
+          "User authentication and role-based access control",
+          "Projects, tasks, subtasks, priorities and due dates",
+          "Email/in-app notifications and activity logs",
+          "File attachments, commenting, and search across tasks",
+          "Dashboards for team productivity and progress tracking"
+        ]
+      },
+      {
+    id: "fraud-detection",
+    title: "Real-time Transaction Fraud Detection System",
+    category: "ML/Data Science",
+    abstract: "A sophisticated anomaly detection system designed to monitor financial transactions in real-time, identifying and flagging suspicious activities indicative of fraud. It utilizes unsupervised learning techniques (like Isolation Forest) and sequential modeling (RNNs/LSTMs) to detect deviations from normal user behavior patterns. The Django application serves as the alert dashboard for compliance teams.",
+    functionalities: [
+      "Data streaming integration for real-time ingestion of transaction logs (Kafka/RabbitMQ supported)",
+      "Feature engineering based on temporal and geographical data (e.g., time since last transaction, distance from common location)",
+      "Unsupervised anomaly detection models (e.g., Isolation Forest, Autoencoders) for rapid scoring",
+      "Risk scoring and tiered alert system based on predicted fraud probability",
+      "Admin dashboard with interactive visualizations of flagged transactions and geographical anomaly maps",
+      "Case management system for analysts to review, approve, or deny flagged transactions",
+      "Model monitoring pipeline to detect concept drift and maintain performance over time"
+    ]
+  },
+  
+  // --- New Project 2: Customer Segmentation (ML) ---
+  {
+    id: "customer-segmentation",
+    title: "Customer Micro-Segmentation and Targeting Platform",
+    category: "ML/Data Science",
+    abstract: "A marketing intelligence solution that employs clustering algorithms (K-Means, DBSCAN) to automatically divide the customer base into distinct, actionable segments based on purchase history, web behavior, and demographic data. This Django application provides a visual interface for marketing teams to analyze segments, define targeted campaigns, and measure segment migration.",
+    functionalities: [
+      "Automated ETL pipeline for merging disparate customer datasets",
+      "Unsupervised clustering model training and deployment with selectable hyperparameter tuning",
+      "Interactive visualization dashboard to explore segments (e.g., using PCA/t-SNE for dimensionality reduction)",
+      "Automatic labeling and descriptive summaries of key characteristics for each segment",
+      "Export function to push segment lists directly to marketing automation tools (CSV/API)",
+      "Ability to track the size and stability of each segment over time",
+      "Admin control to schedule segment recalculation (daily/weekly)"
+    ]
+  },
+
+  // --- New Project 3: Document Management (Django + NLP) ---
+  {
+    id: "doc-classifier",
+    title: "Automated Document Classification and Routing System (NLP)",
+    category: "ML/Data Science",
+    abstract: "An enterprise solution for automatically processing and classifying incoming unstructured documents (PDFs, text files, emails) into predefined categories (e.g., Invoice, Contract, Support Ticket, HR Form). It utilizes NLP techniques (Text Vectorization, Transformer models) for high-accuracy classification, streamlining business workflows and reducing manual document handling for large organizations.",
+    functionalities: [
+      "File upload portal supporting PDF, DOCX, TXT, and email formats",
+      "Text extraction and cleaning pipeline for OCR and non-OCR documents",
+      "Fine-tuned NLP models (e.g., BERT, RoBERTa) for multi-label document classification",
+      "Automated routing of classified documents to specific department queues or storage locations",
+      "Confidence score threshold setting for manual review/escalation of low-confidence predictions",
+      "Audit trail and performance dashboard showing classification metrics and throughput",
+      "API endpoint for integration with existing Enterprise Content Management (ECM) systems"
+    ]
+  },
+
+  // --- New Project 4: Inventory Management (Django Web App) ---
+  {
+    id: "inventory-tracker",
+    title: "Advanced Stock and Inventory Tracking System",
+    category: "Django Web App",
+    abstract: "A robust, real-time inventory and asset management system built on Django. It provides comprehensive control over stock levels, warehouse locations, vendor management, and order fulfillment. Designed for scalability, it includes features for calculating Economic Order Quantity (EOQ) and integrating barcode scanning functionality via a responsive web interface.",
+    functionalities: [
+      "Product management with hierarchical categories, serial numbers, and multiple pricing tiers",
+      "Multi-warehouse and multi-location support with stock transfer logging",
+      "Purchase Order (PO) and Sales Order (SO) creation, tracking, and invoicing generation",
+      "Low stock alerts and automatic calculation of re-order points (ROP)",
+      "Vendor and Supplier management with integrated performance metrics",
+      "Detailed reporting: Stock Value, Inventory Turnover, and Ageing Reports (CSV/PDF export)",
+      "Responsive design optimized for use on mobile devices for warehouse staff"
+    ]
+  },
+  
+  // --- New Project 5: Time-Series Forecasting (ML) ---
+  {
+    id: "demand-forecast",
+    title: "Predictive Demand Forecasting & Resource Planning",
+    category: "ML/Data Science",
+    abstract: "A specialized platform for forecasting future demand, sales, or resource needs using advanced time-series models (e.g., Prophet, ARIMA, or LSTMs). It handles multiple seasonalities, trend changes, and external regressors. The Django interface allows users to input historical data, configure model parameters, and visualize multi-step forecasts with associated confidence intervals to optimize supply chain and staffing.",
+    functionalities: [
+      "Historical data upload via CSV/API for multiple product SKUs or service lines",
+      "Automated time series decomposition (trend, seasonality, residual)",
+      "Support for various forecasting models (ARIMA, Exponential Smoothing, Prophet, Deep Learning LSTMs)",
+      "Visualization of forecasts with upper and lower boundary confidence intervals",
+      "Scenario planning tool: simulating the impact of promotional activities or price changes on demand",
+      "Evaluation metrics dashboard (MAPE, RMSE) for model comparison and selection",
+      "Exportable weekly/monthly forecast data for ERP/planning software"
+    ]
+  },
+
+  // --- New Project 6: Customer Support Portal (Django Web App) ---
+  {
+    id: "support-portal",
+    title: "Customer Service Ticketing and Knowledge Base Portal",
+    category: "Django Web App",
+    abstract: "A secure, multi-tenant portal providing comprehensive customer support tools, including a dedicated ticketing system and an integrated, search-optimized knowledge base. It streamlines communication, ensures timely issue resolution, and reduces repeat inquiries. The system allows customers to submit, track, and manage their support requests while providing agents with efficient tools to manage their queues and view customer history.",
+    functionalities: [
+      "Customer self-service portal for ticket submission and status tracking",
+      "Agent dashboard for ticket assignment, priority setting, and SLA management",
+      "Integrated WYSIWYG editor for creating and managing an organized Knowledge Base (FAQs, Articles)",
+      "Full-text search (with stemming/ranking) across all tickets and knowledge base articles",
+      "Automated email notifications for ticket creation, updates, and closure",
+      "Reporting dashboard: Agent performance metrics, resolution times, and ticket volume trends",
+      "Private internal notes and collaborative functionality for agent teams"
+    ]
+  },
+{
+    id: "object-tracker",
+    title: "Real-time Object Detection and Tracking System (YOLO)",
+    category: "ML/Data Science",
+    abstract: "A high-performance computer vision system for analyzing video streams (e.g., surveillance or industrial cameras) to detect and track specific objects in real-time. Utilizing state-of-the-art models like YOLO or Faster R-CNN, the system provides bounding box outputs, trajectory mapping, and incident alerting. The Django backend manages video input feeds and serves a monitoring dashboard.",
+    functionalities: [
+      "Video stream ingestion and processing pipeline (RTSP, uploaded files)",
+      "Integration of pre-trained YOLOv5/v8 or custom-trained object detection models",
+      "DeepSORT algorithm implementation for multi-object tracking (MOT) across frames",
+      "Web-based dashboard displaying live video feed overlayed with bounding boxes and labels",
+      "Rule-based alerting for specific events (e.g., object count exceeds threshold, object enters restricted zone)",
+      "Storage and playback of incident clips and generated metadata logs",
+      "GPU acceleration support via CUDA/TensorFlow-GPU for high frame rates"
+    ]
+  },
+  
+  // --- New Project 8: Generative AI / NLP ---
+  {
+    id: "text-summarizer",
+    title: "Abstractive and Extractive Text Summarization Tool",
+    category: "ML/Data Science",
+    abstract: "An advanced NLP tool designed to automatically generate concise summaries of long documents, articles, or legal transcripts. It offers both extractive summarization (pulling key sentences) and abstractive summarization (generating new, coherent text) using sequence-to-sequence Transformer models. The web interface supports large document upload and custom summary length setting.",
+    functionalities: [
+      "Document upload and text chunking for large files",
+      "Extractive summary generation using TextRank or similarity matrix methods",
+      "Abstractive summary generation leveraging fine-tuned models like T5 or BART",
+      "Customizable output length (word/sentence count) and readability score calculation",
+      "Side-by-side comparison of original text and generated summaries for verification",
+      "User history module to save and retrieve past summarization results",
+      "API access for programmatic summarization integration into client applications"
+    ]
+  },
+
+  // --- New Project 9: Data/Visualization App (Django) ---
+  {
+    id: "data-dashboard",
+    title: "Interactive Business Intelligence Data Dashboard",
+    category: "Django Web App",
+    abstract: "A highly customizable business intelligence platform built entirely in Django, focusing on secure data visualization and report generation. It allows users to connect to internal data sources (e.g., PostgreSQL, SQLite), define KPIs, and create interactive charts (using libraries like Plotly or D3.js) without writing code. Features include role-based access to sensitive data and scheduled email reports.",
+    functionalities: [
+      "Secure data connector interface (Database configuration management)",
+      "Query builder interface for non-technical users to define data views (SQL generation)",
+      "Drag-and-drop interface for creating various chart types (bar, line, scatter, pivot tables)",
+      "Multi-tab dashboard layouts and full-screen presentation mode",
+      "Granular Role-Based Access Control (RBAC) over dashboards and underlying data access",
+      "Scheduled reporting functionality (PDF/CSV) emailed to stakeholders automatically",
+      "Interactive filtering, drill-down capabilities, and time-range selection on all charts"
+    ]
+  },
+
+  // --- New Project 10: Digital Twinning / Simulation (ML/Web) ---
+  {
+    id: "predictive-maintenance",
+    title: "Predictive Maintenance and Equipment Health Monitoring",
+    category: "ML/Data Science",
+    abstract: "An industrial IoT solution that analyzes sensor data (vibration, temperature, pressure) from machinery to predict equipment failure before it occurs. The system uses survival analysis and classification models to estimate Remaining Useful Life (RUL), integrating directly into a live dashboard. This shifts operations from reactive fixes to cost-saving preventative scheduling.",
+    functionalities: [
+      "IoT data ingestion pipeline (MQTT/HTTP endpoints)",
+      "Feature extraction and time-domain/frequency-domain analysis of sensor readings",
+      "Machine Learning models (e.g., LSTMs, Weibull distribution) for RUL estimation and binary failure prediction",
+      "Real-time visualization of machine health status and anomaly detection plots",
+      "Automated work order generation and scheduling integration upon high-risk alert",
+      "Historical trend analysis and root cause visualization",
+      "Asset management module to define and categorize equipment fleet"
+    ]
+  },
+  
+  // --- New Project 11: E-learning / Assessment (Django Web App) ---
+  {
+    id: "e-assessment",
+    title: "Secure Online E-Assessment and Quiz Management System",
+    category: "Django Web App",
+    abstract: "A dedicated platform for creating, administering, and grading secure online examinations and quizzes. It includes features for randomization of questions, time-limits, and detailed performance analytics for students and instructors. The robust Django architecture ensures high availability and cheat deterrence measures during high-stakes testing periods.",
+    functionalities: [
+      "Instructor portal for creating multi-format questions (MCQ, true/false, subjective) and managing question banks",
+      "Automated test generation with question shuffling and option randomization",
+      "Secure, token-based examination attempt management with time limits",
+      "Instant grading for objective questions and interface for subjective grading",
+      "Detailed score reports and analytics (difficulty index, discrimination index) per question and per student",
+      "User roles: Admin, Instructor, Student, with appropriate access controls",
+      "Automated certificate generation or final grade export"
+    ]
+  },
+
+  // --- New Project 12: Healthcare / Scheduling (Django Web App) ---
+  {
+    id: "clinic-scheduler",
+    title: "Hospital/Clinic Appointment Management System",
+    category: "Django Web App",
+    abstract: "A complete, secure web application for managing patient appointments, doctor schedules, and basic patient records within a clinic or hospital setting. Built with Django, it offers a clean interface for booking, cancellation, rescheduling, and automated reminders (Email/SMS). Focuses on streamlining operations and reducing no-show rates.",
+    functionalities: [
+      "Patient self-service portal for booking and managing appointments based on doctor availability",
+      "Doctor profile management with customizable working hours and break times",
+      "Real-time calendar view for receptionists to manage daily walk-ins and scheduled appointments",
+      "Automated reminder system via integrated Email/SMS gateway (e.g., Twilio)",
+      "Secure storage for basic patient demographic data and visit history (EHR principles)",
+      "Reporting: Appointment volume, Doctor utilization rates, and No-show tracking",
+      "Multi-site/branch management capabilities"
+    ]
+  },
+
+  // --- New Project 13: Edge AI / ML Optimization ---
+  {
+    id: "model-quantizer",
+    title: "ML Model Quantization and Deployment Optimizer (Edge AI)",
+    category: "ML/Data Science",
+    abstract: "A specialized tool for optimizing pre-trained Deep Learning models (e.g., TensorFlow/PyTorch) for deployment on resource-constrained edge devices (e.g., Raspberry Pi, mobile). It implements techniques like quantization (float32 to INT8) and pruning to drastically reduce model size and inference latency while minimizing accuracy loss, providing a deployment ready package.",
+    functionalities: [
+      "Model upload portal supporting standard formats (e.g., H5, SavedModel, ONNX)",
+      "Post-training static and dynamic quantization techniques implementation",
+      "Model pruning and sparsity analysis for reduced parameter count",
+      "Accuracy assessment before and after optimization to measure performance delta",
+      "Generation of deployment-ready files (e.g., TFLite, Core ML, TensorRT) optimized for specific hardware",
+      "API endpoint to trigger model conversion tasks asynchronously",
+      "Dashboard comparing model size and inference speed pre/post optimization"
+    ]
+  },
+
+  // --- New Project 14: Geo-Spatial Analysis (ML/Web) ---
+  {
+    id: "gis-analyzer",
+    title: "Geo-Spatial Data Analysis and Visualization Platform",
+    category: "ML/Data Science",
+    abstract: "A web platform leveraging GIS libraries (e.g., GeoDjango, Leaflet, PostGIS) to process, analyze, and visualize spatial data. It supports polygon/polyline drawing, spatial querying, and integrates ML models for location-based clustering (e.g., k-means on coordinates) or predictive modeling based on geographical features (e.g., flood risk assessment).",
+    functionalities: [
+      "Data upload supporting GeoJSON, Shapefile, and standard CSV formats",
+      "Interactive map interface (Leaflet/Mapbox GL) with layer management and visualization tools",
+      "Spatial query capabilities (e.g., point-in-polygon, buffer analysis) via PostGIS backend",
+      "Clustering algorithms applied to geographical coordinates for hotspot analysis",
+      "Integration of predictive models leveraging spatial features (e.g., distance metrics, elevation data)",
+      "Custom heatmaps, choropleth maps, and time-series animation of spatial data",
+      "Secure project workspace management for sharing maps and analysis results"
+    ]
+  },
+  
+  // --- New Project 15: Corporate Finance (Django Web App) ---
+  {
+    id: "budget-tracker",
+    title: "Multi-Department Budgeting and Expense Tracking System",
+    category: "Django Web App",
+    abstract: "An internal corporate financial application designed for creating, approving, and tracking departmental budgets and associated expenses. It enforces hierarchical approval workflows and provides real-time budget vs. actual spending reports. Built on Django, it ensures data security and integration readiness with larger ERP systems via export functionality.",
+    functionalities: [
+      "Hierarchical budget creation and assignment by financial year and department",
+      "Expense submission portal with file attachment (receipts) and multi-level approval workflows",
+      "Real-time visualization of budget utilization status and remaining funds",
+      "Automated email alerts for budget nearing exhaustion (e.g., 80% utilized)",
+      "Role-based permissions for Finance Team (Full Access), Managers (Department View/Approval), and Staff (Submission)",
+      "Financial reporting: Trial balance, P&L views, and customizable expense category reports",
+      "Export of reconciled data for import into formal accounting software"
+    ]
+  },
+  
+  // --- New Project 16: Automated Code/Compliance (ML/Web) ---
+  {
+    id: "legal-classifier",
+    title: "Legal Text Compliance and Clause Classifier (NLP)",
+    category: "ML/Data Science",
+    abstract: "A specialized NLP application for the legal and compliance sector. It automatically processes legal documents (contracts, policies) to identify specific clauses, extract key data points (e.g., dates, parties, values), and check documents against compliance standards. This reduces review time drastically and standardizes due diligence processes.",
+    functionalities: [
+      "Upload interface for legal documents (PDF/DOCX) and secure text extraction",
+      "Pre-trained NLP models (e.g., Named Entity Recognition) for extracting key metadata (dates, entities, currency)",
+      "Multi-label classification of clauses (e.g., Termination, Indemnity, Jurisdiction)",
+      "Compliance check module against a predefined rule set or regulatory library",
+      "Redlining/Annotation interface for legal review teams to confirm NLP extractions",
+      "Version control and audit logging for every document review",
+      "Summary report generation detailing extracted clauses and compliance risks"
+    ]
+  }
+    ];
+
+    // --------------------------
+    // Utility: create card DOM
+    // --------------------------
+    function getIcon(id){
+      const map = {
+        "loan-repayment":"💰",
+        "university-admission":"🎓",
+        "crop-disease":"🌿",
+        "resume-screening":"🧾",
+        "lung-cancer":"🩺",
+        "heart-disease":"❤️",
+        "customer-churn":"📊",
+        "task-manager":"🗂️"
+      };
+      return map[id] || "📌";
+    }
+
+    function createCard(proj){
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.setAttribute('data-id', proj.id);
+      card.setAttribute('data-category', proj.category);
+
+      // header
+      const head = document.createElement('div'); head.className='card-head';
+      const left = document.createElement('div'); left.className='title-row';
+      const icon = document.createElement('div'); icon.className='proj-icon'; icon.innerHTML = getIcon(proj.id);
+      const titleWrap = document.createElement('div');
+      const h3 = document.createElement('h3'); h3.textContent = proj.title;
+      const meta = document.createElement('div'); meta.className='meta'; meta.textContent = proj.category;
+      titleWrap.appendChild(h3); titleWrap.appendChild(meta);
+      left.appendChild(icon); left.appendChild(titleWrap);
+
+      const tag = document.createElement('div'); tag.className='tag'; tag.textContent = proj.category.includes('ML') ? 'ML' : 'Web';
+      head.appendChild(left); head.appendChild(tag);
+
+      // excerpt
+      const excerpt = document.createElement('p'); excerpt.className='excerpt';
+      excerpt.textContent = proj.abstract.length > 210 ? proj.abstract.slice(0,210) + "…" : proj.abstract;
+
+      // actions
+      const actions = document.createElement('div'); actions.className='card-actions';
+      const viewBtn = document.createElement('button'); viewBtn.className='btn btn-ghost'; viewBtn.textContent='View Details';
+      viewBtn.addEventListener('click', ()=> {
+        details.classList.toggle('show');
+        viewBtn.textContent = details.classList.contains('show') ? 'Hide Details' : 'View Details';
+        // smooth scroll small (for mobile)
+        if(details.classList.contains('show')){
+          details.scrollIntoView({behavior:'smooth', block:'center'});
+        }
+      });
+
+      const dlBtn = document.createElement('button'); dlBtn.className='btn btn-primary'; dlBtn.textContent='Download PDF';
+      dlBtn.addEventListener('click', ()=> downloadProjectPdf(proj));
+
+      actions.appendChild(viewBtn); actions.appendChild(dlBtn);
+
+      // details block
+      const details = document.createElement('div'); details.className='details';
+      const strong = document.createElement('strong'); strong.textContent='Functionalities';
+      details.appendChild(strong);
+      const ul = document.createElement('ul');
+      proj.functionalities.forEach(f => {
+        const li = document.createElement('li');
+        li.textContent = f;
+        ul.appendChild(li);
+      });
+      details.appendChild(ul);
+
+      // assemble
+      card.appendChild(head);
+      card.appendChild(excerpt);
+      card.appendChild(actions);
+      card.appendChild(details);
+
+      // micro-tilt effect: pointermove -> transform
+      card.addEventListener('pointermove', (e)=>{
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const rotateY = x * 6;
+        const rotateX = -y * 6;
+        card.style.transform = `translateY(-8px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.006)`;
+      });
+      card.addEventListener('pointerleave', ()=> {
+        card.style.transform = '';
+      });
+
+      return card;
+    }
+
+    // --------------------------
+    // Render grid
+    // --------------------------
+    const grid = document.getElementById('projects-grid');
+    function renderProjects(list){
+      grid.innerHTML = '';
+      if(!list.length){
+        const none = document.createElement('div');
+        none.style.gridColumn = '1 / -1';
+        none.style.textAlign = 'center';
+        none.style.padding = '32px';
+        none.style.color = 'var(--muted)';
+        none.textContent = 'No projects found — try a different search or filter.';
+        grid.appendChild(none);
+        return;
+      }
+      list.forEach(p => grid.appendChild(createCard(p)));
+    }
+    renderProjects(projects);
+
+    // --------------------------
+    // Search & Filter
+    // --------------------------
+    const searchInput = document.getElementById('search-input');
+    const categoryFilter = document.getElementById('category-filter');
+    const resetBtn = document.getElementById('reset-filter');
+
+    function applyFilters(){
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
+      const filtered = projects.filter(p=>{
+        const matchesCat = cat === 'all' ? true : p.category === cat;
+        const hay = (p.title + ' ' + p.abstract + ' ' + p.functionalities.join(' ')).toLowerCase();
+        const matchesQ = q === '' ? true : hay.includes(q);
+        return matchesCat && matchesQ;
+      });
+      renderProjects(filtered);
+    }
+
+    searchInput.addEventListener('input', debounce(applyFilters, 180));
+    categoryFilter.addEventListener('change', applyFilters);
+    resetBtn.addEventListener('click', ()=>{
+      searchInput.value = ''; categoryFilter.value = 'all'; applyFilters();
+    });
+
+    function debounce(fn, wait){
+      let t;
+      return function(...args){ clearTimeout(t); t = setTimeout(()=> fn.apply(this,args), wait) }
+    }
+
+    // --------------------------
+    // PDF Generation (jsPDF)
+    // Produces a clean PDF with title, category, abstract, and functionality bullets
+    // --------------------------
+    async function downloadProjectPdf(proj){
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({unit:'pt',format:'a4'});
+      const margin = 48;
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const usableWidth = pageWidth - margin*2;
+      let y = margin;
+
+      // Title
+      doc.setFont("helvetica","bold");
+      doc.setFontSize(18);
+      doc.setTextColor(20);
+      doc.text(proj.title, margin, y);
+      y += 24;
+
+      // small meta
+      doc.setFontSize(10);
+      doc.setFont("helvetica","normal");
+      doc.setTextColor(90);
+      doc.text(`${proj.category} — Logiccraft Software Solutions (Django + SQLite)`, margin, y);
+      y += 18;
+
+      // divider
+      doc.setDrawColor(200);
+      doc.setLineWidth(0.6);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 18;
+
+      // Abstract
+      doc.setFontSize(12);
+      doc.setFont("helvetica","normal");
+      doc.setTextColor(30);
+      const splitAbstract = doc.splitTextToSize(proj.abstract, usableWidth);
+      doc.text(splitAbstract, margin, y);
+      y += splitAbstract.length * 14 + 10;
+
+      // Functionalities heading
+      doc.setFont("helvetica","bold");
+      doc.setFontSize(13);
+      doc.text("Functionalities", margin, y);
+      y += 16;
+
+      // Bulleted list
+      doc.setFont("helvetica","normal");
+      doc.setFontSize(11);
+      for(const f of proj.functionalities){
+        const wrapped = doc.splitTextToSize(f, usableWidth - 20);
+        // page break check
+        if(y + (wrapped.length * 14) > doc.internal.pageSize.getHeight() - margin){
+          doc.addPage(); y = margin;
+        }
+        doc.text("\u2022", margin, y);
+        doc.text(wrapped, margin + 14, y);
+        y += wrapped.length * 14 + 4;
+      }
+
+      // Footer note
+      if(y + 40 > doc.internal.pageSize.getHeight() - margin){
+        doc.addPage(); y = margin;
+      }
+      doc.setFontSize(9);
+      doc.setTextColor(110);
+      doc.text("Generated by Logiccraft Software Solutions — Abstracts & Functionality (no source code included).", margin, doc.internal.pageSize.getHeight() - margin + 6);
+
+      // save file
+      const filename = proj.title.replace(/\s+/g,'_').replace(/[^\w\-_.]/g,'') + ".pdf";
+      doc.save(filename);
+    }
+
+    // Company PDF summary
+    document.getElementById('download-company').addEventListener('click', ()=>{
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({unit:'pt',format:'a4'});
+      const margin = 48;
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const usableWidth = pageWidth - margin*2;
+      let y = margin;
+
+      doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(20);
+      doc.text("Logiccraft Software Solutions", margin, y); y += 24;
+      doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(90);
+      doc.text("Python · Django · SQLite — Project Catalog (Abstracts Only)", margin, y); y += 18;
+      doc.setLineWidth(0.6); doc.setDrawColor(200); doc.line(margin, y, pageWidth - margin, y); y += 16;
+
+      const intro = "Logiccraft Software Solutions provides tailored ML and Django web solutions for academic and enterprise applications. Below are featured projects with concise abstracts (abstracts & functionality only).";
+      const introWrapped = doc.splitTextToSize(intro, usableWidth);
+      doc.setFontSize(12); doc.setTextColor(30);
+      doc.text(introWrapped, margin, y); y += introWrapped.length * 14 + 10;
+
+      doc.setFont("helvetica","bold"); doc.setFontSize(13);
+      doc.text("Featured Projects", margin, y); y += 16;
+      doc.setFont("helvetica","normal"); doc.setFontSize(11);
+
+      for(const p of projects){
+        const line = `• ${p.title} — ${p.abstract.length > 120 ? p.abstract.slice(0,120) + '…' : p.abstract}`;
+        const wrapped = doc.splitTextToSize(line, usableWidth - 10);
+        if(y + wrapped.length * 14 > doc.internal.pageSize.getHeight() - margin - 40){
+          doc.addPage(); y = margin;
+        }
+        doc.text(wrapped, margin, y);
+        y += wrapped.length * 14;
+      }
+
+      // contact
+      if(y + 60 > doc.internal.pageSize.getHeight() - margin) { doc.addPage(); y = margin; }
+      y += 12;
+      doc.setFontSize(11); doc.setTextColor(90);
+      doc.text("Contact: logiccraft750@gmail.com    |    Phone: +91-8848321128", margin, y);
+
+      doc.save("Logiccraft_Company_Summary.pdf");
+    });
+
+    // Contact button placeholder
+    document.getElementById('contact-btn').addEventListener('click', ()=> {
+      alert("Contact Logiccraft\n\nEmail: logiccraft750@gmail.com \nPhone: +91-8848321128");
+    });
+
+    // set year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+  </script>
+</body>
+</html>
